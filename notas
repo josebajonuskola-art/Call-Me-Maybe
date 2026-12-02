@@ -1,0 +1,21 @@
+1. El Makefile lint seguramente no pase por alto los errores que pueda estar en el entorno virtual que se genera
+
+2. Ordenar alfabeticamente los import y from de los archivos
+
+3. Quitar todos los comentarios que no sirven para nada
+
+5. Mirar fallo del min_length y del max_length en el pydantic, ahora si no estan comentados no funciona
+
+7. Algunas funciones no tienen el tipo de variables que reciben ni de retorno bien hechos
+
+8. Mirar si se digiere bien el tema de mandar con el make run el archivo que se quiera con las flags de --input, --functions_definition etc.
+
+9. Check si el pyproject.toml y el uv.lock deben de ir fuera o dentro del llm_sdk
+
+10. Si no se encuentra ninguna funcion que responda a la pregunta, raisear un tipo de error que resalte que no hay funcion para responder
+
+11. Mirar si el output de number es correcto sin llevar ni .0 al final, revisar porque el hijoputa no digiere numveros negativos.
+
+12. Los tipo de datos integer son iguales a los int, los number en cambio son los float.
+
+13. Mirar variables que no se usen en constrained decoding, tambien mirar cuales se pueden tratar como globales.

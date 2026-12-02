@@ -1,0 +1,78 @@
+import argparse
+import json
+
+from pydantic import ValidationError
+from src.classes.errors import FileError
+from src.classes.pydantic import FunctionCallingTest, FunctionDefiniton
+from typing import Any
+
+
+def parsing() -> argparse.Namespace:
+
+    parse = argparse.ArgumentParser(usage="uv run python -m src [--functions_definition <file>]"
+                                    " [--input <file>] [--output <file>]")
+    parse.add_argument("--functions_definition",
+                    default="data/input/functions_definition.json",
+                    help="Usage example: --functions_definition data/input/functions_definition.json")
+    parse.add_argument("--input",
+                        default="data/input/function_calling_tests.json",
+                        help="Usage example: --input data/input/function_calling_tests_private.json")
+    parse.add_argument("--output",
+                        default="data/output/function_calls.json",
+                        help="Usage example: --output data/output/function_calls.json")
+    arguments = parse.parse_args()
+
+    return (arguments)
+
+
+def check_files(path: str) -> list[dict[str, str]]:
+
+    try:
+        with open(path) as file:
+            data: list[dict[str | str]] = json.load(file)
+
+    except json.JSONDecodeError:
+        raise FileError(f"Invalid JSON syntax in file '{file}'.")
+
+    except PermissionError:
+        raise FileError(f"Permission denied when reading file '{file}'.")
+
+    except FileNotFoundError:
+        raise FileError(f"The file {file} has not been found.")
+
+    except Exception:
+        raise FileError(f"The file {file} cannot be reached.")
+
+    return (data)
+
+
+def verify_funcs_tests(funcs_calls: list[dict[str, Any]]) -> list[FunctionCallingTest]:
+
+    func_call_tests = []
+
+    for func_call in funcs_calls:
+
+        try:
+            actual_func_call = FunctionCallingTest.model_validate(func_call)
+            func_call_tests.append(actual_func_call)
+
+        except ValidationError as e:
+            raise FileError(e)
+
+    return func_call_tests
+
+
+def verify_funcs_defs(funcs_defs: list[dict[str, Any]]) -> list[FunctionDefiniton]:
+
+    funcs_defs_data = []
+
+    for funcs_def in funcs_defs:
+
+        try:
+            actual_func_def = FunctionDefiniton.model_validate(funcs_def)
+            funcs_defs_data.append(actual_func_def)
+
+        except ValidationError as e:
+            raise FileError(e)
+
+    return funcs_defs_data

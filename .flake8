@@ -1,0 +1,5 @@
+[flake8]
+exclude =
+    data,
+    llm_sdk,
+    .venv
