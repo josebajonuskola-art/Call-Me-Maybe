@@ -1,10 +1,10 @@
-from pydantic import BaseModel, ConfigDict, field_validator, Field
+from pydantic import BaseModel, ConfigDict, field_validator
 from src.classes.errors import FileError
 
 
 class MiniModel(BaseModel):
 
-    type: str 
+    type: str
     """= Field(min_length=1, max_length=200)"""
 
     @field_validator("type")
@@ -18,7 +18,7 @@ class MiniModel(BaseModel):
 class FunctionCallingTest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
-    prompt: str 
+    prompt: str
     """= Field(min_length=1, max_length=200)"""
 
     @field_validator("prompt")
@@ -31,13 +31,13 @@ class FunctionCallingTest(BaseModel):
 
 class FunctionDefiniton(BaseModel):
 
-    name: str 
+    name: str
     """= Field(min_length=1, max_length=200)"""
-    description: str 
+    description: str
     """= Field(min_length=1, max_length=200)"""
-    parameters: dict[str, MiniModel] 
+    parameters: dict[str, MiniModel]
     """= Field(min_length=1, max_length=200)"""
-    returns: MiniModel 
+    returns: MiniModel
     """= Field(min_length=1, max_length=200)"""
 
     @field_validator("name")
@@ -56,7 +56,8 @@ class FunctionDefiniton(BaseModel):
 
     @field_validator("parameters")
     @classmethod
-    def not_empty_parameters(cls, value: dict[str, MiniModel]) -> None:
+    def not_empty_parameters(cls, value: dict[str, MiniModel]
+                             ) -> dict[str, MiniModel]:
         for k, v in value.items():
             if not k.strip():
                 raise FileError("descritpion must not be blank")

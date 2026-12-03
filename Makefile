@@ -36,15 +36,15 @@ fclean:
 ## Check code style with flake8 and mypy
 lint:
 	@echo "Checking standard coding..."
-	@uv run flake8 .
-	@echo "\nChecking static type..."
-	@uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	@flake8 .
+	@echo "\nCheckig static type..."
+	@mypy . --warn-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 ## Check code style with flake8 and mypy --strict
 lint-strict:
 	@echo "Checking standard coding..."
-	@uv run -m flake8 .
+	@flake8 .
 	@echo "\nChecking static type strictingly..."
-	@uv run -m mypy . --strict
+	@mypy . --strict
 
 .PHONY: install run debug clean fclean lint lint-strict

@@ -9,27 +9,34 @@ from typing import Any
 
 def parsing() -> argparse.Namespace:
 
-    parse = argparse.ArgumentParser(usage="uv run python -m src [--functions_definition <file>]"
+    parse = argparse.ArgumentParser(usage="uv run python -m src "
+                                    "[--functions_definition <file>]"
                                     " [--input <file>] [--output <file>]")
     parse.add_argument("--functions_definition",
-                    default="data/input/functions_definition.json",
-                    help="Usage example: --functions_definition data/input/functions_definition.json")
+                       default="data/input/functions_definition.json",
+                       help="Usage example: "
+                       "--functions_definition "
+                       "data/input/functions_definition.json")
     parse.add_argument("--input",
-                        default="data/input/function_calling_tests.json",
-                        help="Usage example: --input data/input/function_calling_tests_private.json")
+                       default="data/input/function_calling_tests.json",
+                       help="Usage example: "
+                       "--input "
+                       "data/input/function_calling_tests.json")
     parse.add_argument("--output",
-                        default="data/output/function_calls.json",
-                        help="Usage example: --output data/output/function_calls.json")
+                       default="data/output/function_calls.json",
+                       help="Usage example: "
+                       "--output data/output/function_calls.json")
     arguments = parse.parse_args()
 
     return (arguments)
 
 
-def check_files(path: str) -> list[dict[str, str]]:
+def check_files(path: str
+                ) -> list[dict[str, str]]:
 
     try:
         with open(path) as file:
-            data: list[dict[str | str]] = json.load(file)
+            data: list[dict[str, str]] = json.load(file)
 
     except json.JSONDecodeError:
         raise FileError(f"Invalid JSON syntax in file '{file}'.")
@@ -43,10 +50,14 @@ def check_files(path: str) -> list[dict[str, str]]:
     except Exception:
         raise FileError(f"The file {file} cannot be reached.")
 
+    except UnboundLocalError:
+        raise FileError("The file cannot be accesed.")
+
     return (data)
 
 
-def verify_funcs_tests(funcs_calls: list[dict[str, Any]]) -> list[FunctionCallingTest]:
+def verify_funcs_tests(funcs_calls: list[dict[str, Any]]
+                       ) -> list[FunctionCallingTest]:
 
     func_call_tests = []
 
@@ -62,7 +73,8 @@ def verify_funcs_tests(funcs_calls: list[dict[str, Any]]) -> list[FunctionCallin
     return func_call_tests
 
 
-def verify_funcs_defs(funcs_defs: list[dict[str, Any]]) -> list[FunctionDefiniton]:
+def verify_funcs_defs(funcs_defs: list[dict[str, Any]]
+                      ) -> list[FunctionDefiniton]:
 
     funcs_defs_data = []
 
