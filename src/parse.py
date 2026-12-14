@@ -3,12 +3,17 @@ import json
 
 from pydantic import ValidationError
 from src.classes.errors import FileError
-from src.classes.pydantic import FunctionCallingTest, FunctionDefiniton
+from src.classes.pydantic_validation import (FunctionCallingTest,
+                                             FunctionDefiniton)
 from typing import Any
 
 
 def parsing() -> argparse.Namespace:
+    """Parse command-line arguments for input and output file paths.
 
+    Returns:
+        Parsed command-line arguments namespace.
+    """
     parse = argparse.ArgumentParser(usage="uv run python -m src "
                                     "[--functions_definition <file>]"
                                     " [--input <file>] [--output <file>]")
@@ -23,9 +28,9 @@ def parsing() -> argparse.Namespace:
                        "--input "
                        "data/input/function_calling_tests.json")
     parse.add_argument("--output",
-                       default="data/output/function_calls.json",
+                       default="data/output/function_calling_results.json",
                        help="Usage example: "
-                       "--output data/output/function_calls.json")
+                       "--output data/output/function_calling_results.json")
     arguments = parse.parse_args()
 
     return (arguments)
@@ -33,7 +38,14 @@ def parsing() -> argparse.Namespace:
 
 def check_files(path: str
                 ) -> list[dict[str, str]]:
+    """Load and parse JSON data from a given file path.
 
+    Args:
+        path: Path to the JSON file to read.
+
+    Returns:
+        Parsed JSON content as a list of dictionaries.
+    """
     try:
         with open(path) as file:
             data: list[dict[str, str]] = json.load(file)
@@ -58,7 +70,14 @@ def check_files(path: str
 
 def verify_funcs_tests(funcs_calls: list[dict[str, Any]]
                        ) -> list[FunctionCallingTest]:
+    """Validate raw test prompt dictionaries against the Pydantic schema.
 
+    Args:
+        funcs_calls: List of raw test prompt dictionaries.
+
+    Returns:
+        List of validated FunctionCallingTest models.
+    """
     func_call_tests = []
 
     for func_call in funcs_calls:
@@ -75,7 +94,14 @@ def verify_funcs_tests(funcs_calls: list[dict[str, Any]]
 
 def verify_funcs_defs(funcs_defs: list[dict[str, Any]]
                       ) -> list[FunctionDefiniton]:
+    """Validate raw function definitions against the Pydantic schema.
 
+    Args:
+        funcs_defs: List of raw function definition dictionaries.
+
+    Returns:
+        List of validated FunctionDefiniton models.
+    """
     funcs_defs_data = []
 
     for funcs_def in funcs_defs:

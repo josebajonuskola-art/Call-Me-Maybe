@@ -13,19 +13,8 @@ from src.parse import (
 )
 
 
-def build_vocab_strings(llm: Small_LLM_Model) -> list[str]:
-    with open(llm.get_path_to_vocab_file()) as f:
-        vocab: dict[str, int] = json.load(f)
-
-    strings = [""] * (max(vocab.values()) + 1)
-    for idx in vocab.values():
-        strings[idx] = llm.decode([idx])
-
-    return strings
-
-
 def main() -> None:
-
+    """Parse inputs, run constrained decoding, and export JSON results."""
     arguments = parsing()
 
     try:
@@ -41,32 +30,42 @@ def main() -> None:
 
         i = 0
         answer = []
-
-        functions = ""
-        for func_def in funcs_defs:
-            functions += json.dumps(func_def)
+        functions = "\n".join(json.dumps(f) for f in funcs_defs)
 
         common_ai_string = (
-            f"Available functions:\n{functions}")
+            "You are a function-calling assistant. Given a user request, "
+            "choose the function that best fulfils it and fill in its "
+            "parameters.\nRules for the parameter values:\n"
+            "- Copy only the value itself, never the words around it. "
+            "If the request says 'on the X database', the database "
+            "is 'X'. If it says 'Format template: X', the template is X.\n"
+            "- Never invent values that are not in the request.\n"
+            "- Write regular expressions as a regex pattern, not as a "
+            f"description.\n\nAvailable functions:\n{functions}\n\n"
+            )
 
         ai_string = llm.encode(common_ai_string)[0].tolist()
-        vocab_string = build_vocab_strings(llm)
+
+        for func_test in funcs_tests:
+            prompt = ai_string + llm.encode(
+                f"User request: {func_test['prompt']}"
+                "\nFunction call as JSON:\n")[0].tolist()
 
         for func_test in funcs_tests:
 
             value = json.dumps(func_test["prompt"])
             prompt = ai_string + llm.encode(f"{value}")[0].tolist()
             json_result = ConstrainedDecoding(llm, func_test, funcs_defs,
-                                              func_names, list(prompt),
-                                              vocab_string)
-            answer.append(json.loads
-                          (json_result.generate_answer(i, len(funcs_tests))))
+                                              func_names, prompt)
+            actual_function_call = json.loads(json_result.generate_answer
+                                              (i, len(funcs_tests)))
+            print(f"Function call: {actual_function_call}")
+            answer.append(actual_function_call)
 
-            print(answer)
             i += 1
 
         os.makedirs("data/output", exist_ok=True)
-        with open("data/output/function_calls.json", "w") as f:
+        with open(arguments.output, "w") as f:
             json.dump(answer, f, indent=2)
 
     except FileError as e:
@@ -81,14 +80,14 @@ def main() -> None:
         print(f"ModuleNotFoundError: {e}", file=sys.stderr)
         sys.exit(1)
 
-    """except Exception as e:
+    except Exception as e:
         print(f"GenericError: {e}", file=sys.stderr)
         sys.exit(1)
 
     except KeyboardInterrupt:
         print("KeyboardInterrupt: A keyboard interrupt has ocurred",
               file=sys.stderr)
-        sys.exit(1)"""
+        sys.exit(1)
 
 
 if __name__ == "__main__":
