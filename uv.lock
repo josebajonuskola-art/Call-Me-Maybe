@@ -96,6 +96,29 @@ wheels = [
 ]
 
 [[package]]
+name = "call-me-maybe"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "flake8", version = "7.4.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "flake8", version = "7.5.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "llm-sdk" },
+    { name = "mypy" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "flake8", specifier = ">=4.1.0" },
+    { name = "llm-sdk", editable = "llm_sdk" },
+    { name = "mypy", specifier = ">=2.4.0,<3.0.0" },
+    { name = "numpy", specifier = ">=2.2.6" },
+    { name = "pydantic", specifier = ">=2.0.0" },
+]
+
+[[package]]
 name = "certifi"
 version = "2026.1.4"
 source = { registry = "https://pypi.org/simple" }
@@ -460,23 +483,16 @@ wheels = [
 [[package]]
 name = "llm-sdk"
 version = "0.1.0"
-source = { editable = "." }
+source = { editable = "llm_sdk" }
 dependencies = [
-    { name = "flake8", version = "7.4.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "flake8", version = "7.5.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "huggingface-hub" },
-    { name = "mypy" },
-    { name = "pydantic" },
     { name = "torch" },
     { name = "transformers" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "flake8", specifier = ">=4.1.0" },
     { name = "huggingface-hub", specifier = ">=0.20.0" },
-    { name = "mypy", specifier = ">=2.4.0,<3.0.0" },
-    { name = "pydantic", specifier = ">=2.0.0" },
     { name = "torch", specifier = ">=2.0.0" },
     { name = "transformers", specifier = ">=4.40.0" },
 ]

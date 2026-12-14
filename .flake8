@@ -3,4 +3,3 @@ exclude =
     data,
     llm_sdk,
     .venv,
-    moulinette
