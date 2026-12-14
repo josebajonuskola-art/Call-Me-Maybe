@@ -13,13 +13,6 @@ run:
 ## Run the main script in debug mode using Python's built in debugger
 debug:
 	uv run $(PY) -m pdb $(NAME)
-
-one:
-	make run --function_definition data/input/functions_definition.json --input data/input/function_calling_tests.json
-
-two:
-	make run --function_definition data/input/functions_definition_private.json --input data/input/function_calling_tests_private.json
-
 	
 ## Remove build artifacts
 clean:
@@ -34,17 +27,17 @@ fclean:
 	@rm -rf .venv
 
 ## Check code style with flake8 and mypy
-lint:
+lint: install
 	@echo "Checking standard coding..."
-	@flake8 .
+	@uv run flake8 .
 	@echo "\nCheckig static type..."
-	@mypy . --warn-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	@uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 ## Check code style with flake8 and mypy --strict
-lint-strict:
+lint-strict: install
 	@echo "Checking standard coding..."
-	@flake8 .
+	@uv run flake8 .
 	@echo "\nChecking static type strictingly..."
-	@mypy . --strict
+	@uv run mypy . --strict
 
 .PHONY: install run debug clean fclean lint lint-strict
